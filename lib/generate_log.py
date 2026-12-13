@@ -1,19 +1,36 @@
 from datetime import datetime
-import os
+import requests
 
-def generate_log(data):
-    # TODO: Implement log generation logic
 
-    # STEP 1: Validate input
-    # Hint: Check if data is a list
+def generate_log(log_data=None):
+    """Writes a list of log entries to a timestamped .txt file."""
+    if log_data is None:
+        log_data = ["User logged in", "User updated profile", "Report exported"]
 
-    # STEP 2: Generate a filename with today's date (e.g., "log_20250408.txt")
-    # Hint: Use datetime.now().strftime("%Y%m%d")
+    if not isinstance(log_data, list):
+        raise ValueError("log_data must be a list.")
 
-    # STEP 3: Write the log entries to a file using File I/O
-    # Use a with open() block and write each line from the data list
-    # Example: file.write(f"{entry}\n")
+    filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
 
-    # STEP 4: Print a confirmation message with the filename
+    with open(filename, "w", encoding="utf-8") as file:
+        for entry in log_data:
+            file.write(f"{entry}\n")
 
-    pass
+    print(f"Log written to {filename}")
+    return filename
+
+
+def fetch_data():
+    """Fetches sample post data from a public API."""
+    response = requests.get("https://typicode.com")
+    if response.status_code == 200:
+        return response.json()
+    return {}
+
+
+if __name__ == "__main__":
+    sample_logs = ["User logged in", "User updated profile", "Report exported"]
+    generate_log(sample_logs)
+
+    post = fetch_data()
+    print("Fetched Post Title:", post.get("title", "No title found"))
